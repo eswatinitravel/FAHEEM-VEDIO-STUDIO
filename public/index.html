@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faheem Video Studio</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" data-icon="film"></span><b>FAHEEM VIDEO STUDIO</b><span class="ver" id="ver"></span></div>
+  <div class="actions">
+    <button class="ghost" id="btnLang" title="Language"><span data-icon="languages"></span><span id="langLabel">Roman Urdu</span></button>
+    <button class="ghost" id="btnLog" title="Upload log"><span data-icon="list"></span><span data-t="log">Upload log</span></button>
+    <button class="ghost" id="btnSettings" title="Settings"><span data-icon="settings"></span><span data-t="settings">Settings</span></button>
+  </div>
+</header>
+
+<main id="thread" class="thread">
+  <div class="msg bot intro">
+    <h2 data-t="hello">Make a video</h2>
+    <p data-t="helloSub">Type an idea, paste your own script, or attach a photo. Pick Urdu or English and the format. You will see the script first and approve it before anything is rendered.</p>
+    <div id="health" class="health"></div>
+  </div>
+</main>
+
+<footer class="composer">
+  <div class="chips">
+    <div class="seg" id="segMode">
+      <button data-v="prompt" class="on" data-t="mPrompt">Idea</button>
+      <button data-v="script" data-t="mScript">My script</button>
+    </div>
+    <div class="seg" id="segLang">
+      <button data-v="ur" data-t="urdu">Urdu</button>
+      <button data-v="en" class="on" data-t="english">English</button>
+    </div>
+    <div class="seg" id="segAspect">
+      <button data-v="9:16" class="on">9:16 <small>TikTok / Shorts</small></button>
+      <button data-v="16:9">16:9 <small>YouTube</small></button>
+      <button data-v="both" data-t="both">Both</button>
+    </div>
+  </div>
+  <div id="photoChip" class="photochip hidden"><img id="photoThumb" alt=""><span id="photoName"></span><button class="icon" id="photoX" title="Remove"><span data-icon="x"></span></button></div>
+  <div class="row">
+    <button class="icon big" id="btnPhoto" title="Attach photo"><span data-icon="imagePlus"></span></button>
+    <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+    <textarea id="input" rows="2" data-tp="ph" placeholder="Describe your video idea, or paste your script..."></textarea>
+    <button class="primary big" id="btnSend" title="Write script"><span data-icon="send"></span></button>
+  </div>
+</footer>
+
+<div id="drawer" class="drawer hidden">
+  <div class="panel">
+    <div class="phead"><h3 id="drawerTitle"></h3><button class="icon" id="drawerX"><span data-icon="x"></span></button></div>
+    <div id="drawerBody" class="pbody"></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/icons.js"></script>
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

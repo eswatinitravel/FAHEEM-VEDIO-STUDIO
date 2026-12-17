@@ -1,0 +1,8 @@
+node_modules/
+# Keys and tokens live in %USERPROFILE%\.faheem-video\ and must never be committed.
+keys.json
+tokens.json
+.faheem-video/
+*.log
+*.zip
+.env
