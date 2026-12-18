@@ -10,6 +10,11 @@
 <body>
 <header class="top">
   <div class="brand"><span class="logo" data-icon="film"></span><b>FAHEEM VIDEO STUDIO</b><span class="ver" id="ver"></span></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-view="video"><span data-icon="video"></span><span data-t="tabVideo">Video</span></button>
+    <button class="tab" data-view="voice"><span data-icon="mic"></span><span data-t="tabVoice">Voice changer</span></button>
+    <button class="tab" data-view="dub"><span data-icon="subtitles"></span><span data-t="tabDub">Dubbing</span></button>
+  </nav>
   <div class="actions">
     <button class="ghost" id="btnLang" title="Language"><span data-icon="languages"></span><span id="langLabel">Roman Urdu</span></button>
     <button class="ghost" id="btnLog" title="Upload log"><span data-icon="list"></span><span data-t="log">Upload log</span></button>
@@ -17,6 +22,7 @@
   </div>
 </header>
 
+<div id="viewVideo" class="view">
 <main id="thread" class="thread">
   <div class="msg bot intro">
     <h2 data-t="hello">Make a video</h2>
@@ -38,7 +44,16 @@
     <div class="seg" id="segAspect">
       <button data-v="9:16" class="on">9:16 <small>TikTok / Shorts</small></button>
       <button data-v="16:9">16:9 <small>YouTube</small></button>
+      <button data-v="1:1">1:1</button>
+      <button data-v="4:5">4:5</button>
+      <button data-v="21:9">21:9</button>
       <button data-v="both" data-t="both">Both</button>
+    </div>
+    <div class="seg" id="segLen" title="Target length">
+      <button data-v="15">15s</button>
+      <button data-v="30" class="on">30s</button>
+      <button data-v="60">60s</button>
+      <button data-v="180" data-t="len3m">3 min</button>
     </div>
   </div>
   <div id="photoChip" class="photochip hidden"><img id="photoThumb" alt=""><span id="photoName"></span><button class="icon" id="photoX" title="Remove"><span data-icon="x"></span></button></div>
@@ -49,6 +64,10 @@
     <button class="primary big" id="btnSend" title="Write script"><span data-icon="send"></span></button>
   </div>
 </footer>
+</div>
+
+<div id="viewVoice" class="view hidden"><main class="thread tool" id="voiceBox"></main></div>
+<div id="viewDub" class="view hidden"><main class="thread tool" id="dubBox"></main></div>
 
 <div id="drawer" class="drawer hidden">
   <div class="panel">

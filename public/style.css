@@ -89,3 +89,31 @@ table.log th, table.log td { text-align: left; border-bottom: 1px solid var(--li
 a { color: var(--acc); }
 .toast { position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%); background: var(--pan2); border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; z-index: 20; }
 .toast.bad { border-color: var(--bad); color: var(--bad); }
+/* v1.1.0 */
+.view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.tabs { display: flex; gap: 4px; }
+.tab { background: transparent; border-color: transparent; color: var(--mut); }
+.tab.on { color: var(--tx); background: var(--pan2); border-color: var(--line); box-shadow: inset 0 -2px 0 var(--acc); }
+.thread.tool { gap: 14px; }
+.three { display: grid; grid-template-columns: 1fr 110px 140px; gap: 8px; }
+.ropts { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 12px; background: var(--pan2); }
+.ropts summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; flex-wrap: wrap; }
+.ropts summary::-webkit-details-marker { display: none; }
+.ropts summary .ic { color: var(--acc); }
+.ropts h5 { margin: 12px 0 0; font-size: 12px; color: var(--acc); text-transform: uppercase; letter-spacing: .5px; }
+.ogrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 10px; align-items: end; }
+.rng { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.rng input[type=range] { padding: 0; accent-color: var(--acc); border: 0; background: none; }
+.rng b { font-weight: 500; color: var(--tx); min-width: 40px; font-size: 12px; }
+.logorow { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.filebtn { cursor: pointer; color: var(--tx); font-size: 13px; margin: 0; }
+label.chk.dis { color: var(--mut); }
+p.warn { color: var(--warn); }
+.thumbimg { display: block; max-width: 240px; max-height: 240px; border-radius: 8px; margin-top: 10px; border: 1px solid var(--line); }
+.toolvid { display: block; max-width: 100%; max-height: 420px; background: #000; border-radius: 8px; margin-top: 8px; }
+audio { width: 100%; margin-top: 8px; }
+table.dub { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+table.dub th, table.dub td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 4px; vertical-align: top; }
+table.dub td.tm { color: var(--mut); font-size: 11px; white-space: nowrap; width: 60px; }
+table.dub td.orig { width: 38%; color: var(--mut); }
+@media (max-width: 760px) { .three { grid-template-columns: 1fr 1fr; } .tabs .tab span:last-child { display: none; } }

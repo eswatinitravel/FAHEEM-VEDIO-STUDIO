@@ -1,13 +1,14 @@
 # FAHEEM VIDEO STUDIO
 
 Free AI video maker that runs on your own Windows laptop.
-Type an idea, paste a script, or drop a photo. Choose **Urdu** or **English**, and **9:16** (TikTok / Shorts), **16:9** (YouTube) or both.
+Type an idea, paste a script, or drop a photo. Choose **Urdu** or **English**, and **9:16** (TikTok / Shorts), **16:9** (YouTube), **1:1**, **4:5**, **21:9** or both 9:16 + 16:9.
+New in 1.1.0: resolution up to 4K, frame rate, quality, picture style, camera moves, transitions, colour looks, caption style, logo, thumbnail, a **Voice changer** tab and a **Dubbing** tab.
 The AI writes the script, you check and approve it, then your computer makes the video: pictures, voice, captions, music.
 Then you can download it, or publish it to YouTube / TikTok with your own accounts.
 
 *Roman Urdu:* Yeh free AI video banane wali app hai jo aap ke apne laptop par chalti hai. Idea likhein, script paste karein, ya photo lagayein. Urdu ya English chunein, aur 9:16 (TikTok / Shorts) ya 16:9 (YouTube) ya dono. AI script likhta hai, aap dekh kar approve karte hain, phir aap ka computer video banata hai. Phir download karein, ya apne account se YouTube / TikTok par bhejein.
 
-Version 1.0.0 · MIT License · Made for: Dell Latitude 9430, 32 GB RAM, Windows, no graphics card needed.
+Version 1.1.0 · MIT License · Made for: Dell Latitude 9430, 32 GB RAM, Windows, no graphics card needed.
 
 ---
 
@@ -16,24 +17,73 @@ Version 1.0.0 · MIT License · Made for: Dell Latitude 9430, 32 GB RAM, Windows
 1. Install **Node.js LTS** (if not already): open *Command Prompt* and run
    `winget install OpenJS.NodeJS.LTS`
 2. Install **Python** (for the free voice): `winget install Python.Python.3.12`
-3. Download this folder (green **Code** button > Download ZIP) and unzip it, for example to `C:\FaheemVideoStudio`.
-4. Double-click **INSTALL.bat**. It installs the app and FFmpeg, installs the voice (`edge-tts`), and puts a **Faheem Video Studio** shortcut on your desktop.
-5. Double-click the desktop shortcut (or **START.bat**). The app opens in its own Edge window at `http://localhost:4870`.
-   To stop it: **STOP.bat**.
+3. Download `FAHEEM-VIDEO-STUDIO-v1.1.0.zip`. **Right-click it > Extract All...** (do not run anything from inside the ZIP). Any folder works, also one with spaces, e.g. `C:\FaheemVideoStudio`.
+4. Open the extracted folder and double-click **INSTALL.bat**. If Windows shows "Windows protected your PC": *More info > Run anyway* (the script is plain text; you can open it in Notepad).
+   It runs `npm install` (this also downloads FFmpeg for Windows), installs the voice with `python -m pip install edge-tts`, asks whether to install the optional speech-to-text for dubbing (`faster-whisper`), and puts a **Faheem Video Studio** shortcut on your desktop. The window stays open at the end so you can read any error.
+5. Double-click the desktop shortcut (or **START.bat**). It starts the server, waits until it answers, then opens the app in its own Edge window (or your default browser) at `http://localhost:4870`.
+   To stop it: **STOP.bat**. Something wrong? **CHECK.bat** prints OK / MISSING for every part.
 
-*Roman Urdu:* Pehle Node.js aur Python upar wali commands se lagayein. Folder unzip karein, **INSTALL.bat** par double-click. Phir desktop par **Faheem Video Studio** par double-click; app Edge ki apni window mein khulegi. Band karne ke liye **STOP.bat**.
+The ZIP does **not** contain `node_modules`: FFmpeg binaries are different for Windows and Linux, so INSTALL.bat downloads the right ones once. After that the app works offline (except the online services you choose: Groq, pictures, Edge voice, uploads).
+
+*Roman Urdu:* Pehle Node.js aur Python upar wali commands se lagayein. ZIP par right-click > **Extract All**, phir nikle hue folder mein **INSTALL.bat** par double-click (ZIP ke andar se mat chalayein). Windows "protected your PC" dikhaye to *More info > Run anyway*. Phir desktop par **Faheem Video Studio** par double-click; app Edge ki apni window mein khulegi. Band karne ke liye **STOP.bat**. Masla ho to **CHECK.bat** chalayein; woh har cheez ke saath OK ya MISSING likhta hai.
 
 ## 2. Make a video / Video banayein
 
 1. Pick **Idea** (AI writes everything) or **My script** (your words are kept). To use a photo, press the picture button and attach it.
-2. Pick **Urdu** or **English**, and **9:16**, **16:9** or **Both**.
+2. Pick **Urdu** or **English**, the shape (**9:16**, **16:9**, **1:1**, **4:5**, **21:9** or **Both**) and the target length (**15s**, **30s**, **60s**, **3 min**; the AI plans the number of scenes and words for it).
 3. Press the send button. The script appears: title, description, tags and scenes. Change any text, move or delete scenes.
-4. Press **Approve script**, then **Render video**. (Any change after approving needs a new approval.)
-5. Watch the preview. Press **Download** (and **Subtitles (.srt)** if you want them for YouTube).
+4. Open **Render options** (below the scenes) and choose how it should look (see the table). These are saved with the video and do **not** need a new approval. Each scene also has a **Camera** choice.
+5. Press **Approve script**, then **Render video**. (Any change to the script text after approving needs a new approval.)
+6. Watch the preview. Press **Download**, **Subtitles (.srt)** and **Thumbnail** (JPG).
 
-A 30-second 720p video takes about 1-3 minutes on the laptop (CPU only).
+| Render option | Choices (default in bold) | Notes |
+|---|---|---|
+| Resolution | 480p, 720p, **1080p**, 1440p (2K), 2160p (4K) | The number is the shorter side: 1080p 9:16 = 1080x1920, 16:9 = 1920x1080, 1:1 = 1080x1080, 4:5 = 1080x1350, 21:9 = 2520x1080. 2K/4K show a warning: very slow on a CPU. |
+| Aspect ratio | **9:16**, 16:9, 1:1, 4:5, 21:9, Both (9:16 + 16:9) | |
+| Frames per second | 24, **30**, 60 | 60 fps takes about twice as long. |
+| Quality | Draft (fast), **Standard**, High (slow) | x264 ultrafast/CRF 28, veryfast/CRF 23, slow/CRF 18; the bitrate cap grows with resolution and fps. |
+| Picture style | Realistic, **Cinematic**, Anime, Cartoon, 3D, Watercolor | Added to every picture prompt. Pictures are requested at the video's shape (long side up to 2048 px) and scaled up with lanczos + light sharpening. |
+| AI upscale | off | Uses **Real-ESRGAN ncnn** only if `realesrgan-ncnn-vulkan.exe` is on PATH or set in Settings; otherwise the normal upscale is used and a note says so. Not bundled (download it yourself from its GitHub releases, BSD-3-Clause). |
+| Camera (per scene) | **Auto**, Zoom in, Zoom out, Pan left, Pan right, Static, Parallax | Ken Burns moves on the picture. |
+| Transition | None (cut), **Fade**, Slide, Zoom, Blur | FFmpeg xfade (fade, slideleft, zoomin, hblur), 0.5 s. |
+| Colour look | **None**, Warm, Cool, Vintage, Cinematic, Black and white | FFmpeg eq / colorbalance / curves / hue. |
+| Captions | on; size Small / **Medium** / Large / Extra large; colour **White**, Yellow, Cyan, Green, Pink, Orange; position Top / Middle / **Bottom**; word pop off | Word pop highlights each English word as it is spoken; Urdu lines pop in as a whole (Nastaliq shaping is kept). |
+| Music / volumes | music on, music 18 %, voice 100 % | |
+| Voice changer | **Normal**, Deeper (male), Higher (female), Child, Robot, Echo / hall, Radio / phone | Applied to the TTS voice. |
+| Logo / watermark | none; corner **Top right**; opacity 80 % | Upload a PNG (transparent background works best). |
+| Thumbnail | on | JPG: first picture + title + logo. |
 
-*Roman Urdu:* Idea ya apna script likhein, zaban aur format chunein, send dabayein. Script dikhega; jo chahein badlein. **Approve** dabayein, phir **Render**. Video dekh kar **Download** karein.
+Approximate render times on the Dell (CPU only) for a 30-second video: 720p about 1-3 minutes, 1080p about 2-5 minutes, 4K many times longer.
+
+*Roman Urdu:* Idea ya apna script likhein, zaban, shakal (9:16, 16:9, 1:1, 4:5, 21:9) aur lambai (15s, 30s, 60s, 3 min) chunein, send dabayein. Script dikhega; jo chahein badlein. **Render options** mein resolution (480p se 4K), fps, quality, tasveer ka style, transition, rang, captions, music, awaz badalna aur logo chunein; inhein badalne par dobara approve ki zaroorat nahi. **Approve** dabayein, phir **Render**. Video dekh kar **Download**, **Subtitles** aur **Thumbnail** lein. 2K/4K is laptop par bohat aahista hain.
+
+## 2b. Voice changer tab / Awaz badlein
+
+Top bar > **Voice changer**. Upload an audio file (mp3, wav, m4a...) or a video (mp4, mov, mkv, webm), pick a voice
+(Normal, Deeper male, Higher female, Child, Robot, Echo / hall, Radio / phone), press **Change voice**, then **Download**.
+A video keeps its picture; only the sound changes. Everything runs with FFmpeg on your computer (pitch with the
+`rubberband` filter when FFmpeg has it, otherwise asetrate + atempo).
+
+**Optional Applio / RVC hook (off by default).** Real voice cloning (RVC) needs extra software this app does not install
+(no torch, no models). If you already use **Applio** (MIT), make a small .bat that converts one file:
+`your-rvc.bat "input.wav" "output.wav"` (see the example inside `lib/engines/rvc.js`), then Settings > *Applio / RVC hook*:
+tick *Enable* and paste the .bat path. The Voice changer then offers **RVC (external)**. On a CPU-only laptop RVC is slow.
+
+*Roman Urdu:* **Awaz badlein** tab mein audio ya video upload karein, awaz chunein (bhari mard, patli aurat, bacha, robot, goonj, radio), **Awaz badlein** dabayein aur download karein. Video ki tasveer wahi rehti hai. Applio/RVC sirf advanced users ke liye hai aur default band hai.
+
+## 2c. Dubbing tab / Dubbing
+
+Top bar > **Dubbing**. Upload a video, choose **Dub into** Urdu or English, press **Transcribe and translate**.
+1. **faster-whisper** (MIT, runs on the CPU, model *base* or *small*, int8) turns the speech into timed lines.
+   The first time it downloads the model once (base ~145 MB, small ~465 MB).
+2. **Groq** (your free key) translates each line. Without a key the original text is kept and you can type the translation yourself.
+3. You see the **dub script** (time, original, new line). Edit any line, then press **Approve**. Nothing is voiced before you approve; any edit removes the approval.
+4. **Make dubbed video**: Edge TTS speaks each line (Urdu: Uzma), each line is speed-fitted into its time slot with atempo (0.75x to 1.6x), and the new voice is mixed over the video: **keep the original quietly underneath** (ducking) or **replace it completely**. Optional burned captions (Nastaliq for Urdu) and a `.srt` file.
+   Lines that are still too long at 1.6x are cut at the next line; the app tells you how many, so you can shorten them.
+
+If faster-whisper is missing the tab shows how to install it: `python -m pip install faster-whisper` (or `py -3 -m pip install faster-whisper`), or run INSTALL.bat again and answer **Y**.
+
+*Roman Urdu:* **Dubbing** tab mein video upload karein, zaban chunein, **Text banayein aur tarjuma karein** dabayein. faster-whisper baat ko text banata hai (pehli dafa model download hota hai), Groq tarjuma karta hai. Har line dekh kar theek karein, **Approve** dabayein; tab hi nayi awaz banti hai. Asal awaz neeche halki rakhein ya bilkul hata dein. Captions aur .srt bhi mil sakte hain.
 
 ## 3. Publish / Publish karna
 
@@ -88,7 +138,21 @@ Unaudited apps upload as drafts only and cannot post public directly (TikTok rul
 - Your own **photo** always wins: attach it and every scene uses it with different camera moves.
 
 ### E. AI video clips (CogVideoX-Flash)
-Not available in v1.0.0. The switch is shown but disabled; videos use free local motion (Ken Burns zoom/pan). Planned for v1.1 (see `lib/engines/cogvideox.js`).
+Not available yet. The switch is shown but disabled; videos use free local motion (Ken Burns zoom/pan, transitions). See `lib/engines/cogvideox.js` for the plan.
+
+### F. Lip-sync (experimental, needs a GPU)
+Shown in Settings and Render options but **disabled**: this laptop has no graphics card, and the open lip-sync models need one.
+On a computer with an NVIDIA GPU we recommend **MuseTalk** (code MIT; check the licenses of the model files it downloads before
+commercial use). **Wav2Lip is not used** because its license does not allow commercial use. Nothing is implemented beyond this honest switch.
+
+## Honest limits / Seedhi baat
+- No real "AI motion video" on this CPU laptop: videos are pictures with camera moves, transitions, voice, captions and music.
+- Lip-sync is off (needs a GPU). RVC voice cloning is an optional external hook only.
+- 2K and 4K work but are slow on a CPU; 1080p is the sweet spot. 60 fps doubles the work.
+- Free picture services have daily limits (Pollinations may answer "402 / needs a key"); then a clean local card is used.
+- Edge TTS and Groq are online and unofficial/free tiers; they can change. Whisper and FFmpeg run offline.
+
+*Roman Urdu:* Is laptop par asli AI motion video nahi banti: tasveer + camera movement + transition + awaz + captions + music. Lip-sync band hai (GPU chahiye). 2K/4K aahista hain; 1080p behtareen hai. Free tasveer services ki rozana had hoti hai; tab local card lagta hai.
 
 ---
 
@@ -96,21 +160,32 @@ Not available in v1.0.0. The switch is shown but disabled; videos use free local
 
 | Problem | Fix |
 |---|---|
-| "FFmpeg not found" | Run INSTALL.bat again, or `winget install Gyan.FFmpeg` |
-| No voice (silent video) | `python -m pip install -U edge-tts` (Microsoft sometimes changes things) |
-| Window does not open | Run START.bat; log is in `%USERPROFILE%\.faheem-video\server.log` |
+| Not sure what is wrong | Run **CHECK.bat**: it prints OK / MISSING for Node.js, npm, app files, FFmpeg, Python, edge-tts, faster-whisper and port 4870 |
+| INSTALL.bat closes or says files are missing | Extract the ZIP first (right-click > Extract All), then run INSTALL.bat from the extracted folder |
+| "Windows protected your PC" | *More info > Run anyway* (INSTALL.bat then removes the download mark from the other files) |
+| "FFmpeg not found" / FFmpeg download failed during install (proxy, antivirus) | INSTALL.bat now continues without it and offers `winget install Gyan.FFmpeg`; or run INSTALL.bat again later |
+| No voice (silent video) | `python -m pip install -U edge-tts` (or `py -3 -m pip install -U edge-tts`) |
+| Python opens the Microsoft Store | Install real Python: `winget install Python.Python.3.12`, then INSTALL.bat again |
+| Dubbing says faster-whisper is missing | `python -m pip install faster-whisper`, then restart the studio |
+| Window does not open | Run START.bat; it shows the last log lines. Full log: `%USERPROFILE%\.faheem-video\server.log` |
 | Port 4870 busy | Run STOP.bat, then START.bat |
+| 4K render takes very long | Normal on a CPU; use 1080p, or Draft quality to preview |
 | YouTube "access blocked" | Add your Gmail as a Test user in Google Auth Platform > Audience |
 
 ## 6. For developers
 
 ```
 npm install
-npm test          # script->scenes, captions, settings, publish helpers, real 5 s FFmpeg render, server smoke test
+npm test          # 38 tests: options, filter graphs, dubbing timing, settings, i18n, .bat checks, REAL FFmpeg renders
+                  # (480p/1080p/1:1, voice changer, thumbnail, dub mix) and server smoke tests of every endpoint
 npm start         # http://localhost:4870
-FVS_REAL_TTS=1 npm test   # also calls the real Edge TTS (needs Python + edge-tts + internet)
+FVS_REAL_TTS=1 npm test       # also calls the real Edge TTS (needs Python + edge-tts + internet)
+FVS_REAL_WHISPER=1 npm test   # also a real faster-whisper transcription (downloads the "tiny" model once)
+FVS_ONLY="render" npm test    # run only tests whose name contains the text
 ```
 Data folder can be changed with `FVS_HOME`, port with `FVS_PORT` (OAuth redirect URIs use the port).
 GitHub Actions runs `npm test` on Ubuntu for every push and pull request.
+Working with an AI coding agent (Cline / Kilo Code, free Groq or offline Ollama): see **DEV-SETUP.md**. Project rules for
+agents are in `.clinerules` and `.kilocode/rules/studio.md`. Changes per version: **CHANGELOG.md**.
 
 Licenses: app code MIT (Faheem Ahmed). Fonts: SIL OFL 1.1. See NOTICE.md.
