@@ -1,0 +1,15 @@
+# Windows batch files must keep CRLF line endings (cmd.exe misreads labels/blocks with LF).
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# Everything else: LF in the repository.
+*.js text eol=lf
+*.mjs text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.ttf binary
+*.mp3 binary
+*.png binary
+*.jpg binary
