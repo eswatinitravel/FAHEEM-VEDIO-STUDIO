@@ -285,6 +285,29 @@ await test("script: target length is passed to Groq and saved in project options
   assert.deepEqual(normDoc({ aspects: ["4:5", "21:9", "1:1"] }).aspects, ["4:5", "21:9", "1:1"]);
 });
 
+// ---------- v1.2.0: camera moves, shot angles, 2.5D depth ----------
+await test("v1.2.0: new camera moves, shot framing, depth graph, shot in prompt", () => {
+  for (const m of ["tiltup", "tiltdown", "pushin", "pullback", "rotate", "shake"]) {
+    const f = M.imageFilter({ w: 720, h: 1280, seconds: 4, motion: m, fps: 24 });
+    assert.match(f, /zoompan=z='[^']+':x='[^']+':y='[^']+':d=96:s=720x1280:fps=24/, m);
+    assert.ok(f.endsWith("[v]"), m);
+  }
+  assert.match(M.imageFilter({ w: 720, h: 1280, seconds: 4, motion: "rotate", fps: 24 }), /rotate=a='-0\.05\+0\.1\*t\/4\.000':ow=iw:oh=ih/);
+  assert.match(M.zoompanExpr("zoomin", 90, "closeup").z, /^1\.3\*\(/);
+  assert.equal(M.zoompanExpr("zoomin", 90, "auto").z, M.zoompanExpr("zoomin", 90).z, "auto shot = v1.1 output");
+  const st = M.imageFilter({ w: 720, h: 1280, seconds: 3, motion: "static", shot: "closeup", fps: 30 });
+  assert.match(st, /zoompan=z='1\.3'/);
+  assert.match(M.imageFilter({ w: 720, h: 1280, seconds: 3, motion: "panleft", shot: "dutch", fps: 30 }), /rotate=a='0\.07'/);
+  const d = M.imageFilter({ w: 720, h: 1280, seconds: 3, motion: "depth", fps: 30 });
+  assert.match(d, /split=2\[dbg\]\[dfg\]/); assert.match(d, /alphamerge/); assert.match(d, /loop=loop=90:size=1/); assert.ok(d.endsWith("[v]"));
+  assert.equal(M.pickMotion({ motion: "depth" }, 0), "depth");
+  assert.equal(normDoc({ scenes: [{ text: "a", motion: "shake", shot: "Close-up" }] }).scenes[0].shot, "closeup");
+  assert.equal(normDoc({ scenes: [{ text: "a", shot: "sideways" }] }).scenes[0].shot, "auto");
+  assert.equal(normDoc({ scenes: [{ text: "a", motion: "tiltup" }] }).scenes[0].motion, "tiltup");
+  assert.match(O.stylePrompt("a cat", "cinematic", "lowangle"), /^a cat\. low angle shot/);
+  assert.equal(O.stylePrompt("a cat", "cinematic"), O.stylePrompt("a cat", "cinematic", "auto"));
+});
+
 // ---------- filter graph builders ----------
 await test("motion: camera choices and scene filter graph (fps, colour, upscale, logo)", () => {
   assert.equal(M.pickMotion({ motion: "panleft" }, 0), "panleft");
@@ -440,7 +463,7 @@ await test("i18n: every key exists in English and Roman Urdu; every UI key is de
   const app = fs.readFileSync(path.join(APP, "public/app.js"), "utf8"), html = fs.readFileSync(path.join(APP, "public/index.html"), "utf8");
   const used = new Set([...app.matchAll(/\bt\("([A-Za-z0-9]+)"\)/g)].map((m) => m[1]).concat([...html.matchAll(/data-tp?="([A-Za-z0-9]+)"/g)].map((m) => m[1])));
   const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
-  const dyn = { q: O.QUALITY, st: O.IMAGE_STYLES, cam: [...O.CAMERA, "parallax"], tr: O.TRANSITIONS, cf: O.COLOR_FILTERS, sz: O.CAPTION_SIZES, col: O.CAPTION_COLORS, pos: O.CAPTION_POS, vp: [...O.VOICE_PRESETS, "rvc"] };
+  const dyn = { q: O.QUALITY, st: O.IMAGE_STYLES, cam: O.CAMERA, shot: O.SHOTS, tr: O.TRANSITIONS, cf: O.COLOR_FILTERS, sz: O.CAPTION_SIZES, col: O.CAPTION_COLORS, pos: O.CAPTION_POS, vp: [...O.VOICE_PRESETS, "rvc"] };
   for (const [pre, list] of Object.entries(dyn)) for (const v of list) used.add(pre + cap(v));
   const missing = [...used].filter((k) => !(k in en));
   assert.deepEqual(missing, [], "keys used in the UI but not in i18n");
@@ -498,7 +521,7 @@ await test("dev tools: Cline / Kilo Code rules and DEV-SETUP exist with the proj
   }
   const d = fs.readFileSync(path.join(APP, "DEV-SETUP.md"), "utf8");
   for (const w of ["Cline", "Kilo Code", "console.groq.com", "qwen2.5-coder:7b", "Roman Urdu", "approve"]) assert.ok(d.includes(w), "DEV-SETUP mentions " + w);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(APP, "package.json"), "utf8")).version, "1.1.0");
+  assert.equal(JSON.parse(fs.readFileSync(path.join(APP, "package.json"), "utf8")).version, "1.2.0");
 });
 
 // ---------- REAL FFmpeg renders ----------
@@ -511,6 +534,18 @@ async function renderReal(options, aspect, scenes, title = "Test") {
   const r = await renderAspect(doc, aspect, dirs, { imageSource: "placeholder" }, { speak: fakes.speak });
   return { r, file: path.join(dirs.out, r.file), info: ffprobeJson(path.join(dirs.out, r.file)), dirs };
 }
+await test("REAL render v1.2.0: tilt, rotate + dutch shot, shake, 2.5D depth, close-up static", async () => {
+  const { r, info } = await renderReal({ res: "480", fps: 24, quality: "draft", transition: "none", titleCard: false, music: false, thumbnail: false }, "9:16",
+    [{ text: "Tilt", motion: "tiltup", seconds: 2 }, { text: "Rotate", motion: "rotate", shot: "dutch", seconds: 2 }, { text: "Shake", motion: "shake", seconds: 2 }, { text: "Depth", motion: "depth", shot: "medium", seconds: 2 }, { text: "Close", motion: "static", shot: "closeup", seconds: 2 }]);
+  const v = info.streams.find((x) => x.codec_type === "video");
+  assert.equal(v.width, 480); assert.equal(v.height, 854);
+  assert.deepEqual(r.scenes.map((x) => x.motion), ["tiltup", "rotate", "shake", "depth", "static"]);
+  assert.deepEqual(r.scenes.map((x) => x.shot), ["auto", "dutch", "auto", "medium", "closeup"]);
+  const sum = r.scenes.reduce((a, x) => a + x.seconds, 0);
+  assert.ok(Math.abs(Number(info.format.duration) - sum) < 0.4, `duration ${info.format.duration} vs scenes ${sum}`);
+  assert.match(fs.readFileSync(path.join(APP, "INSTALL.bat"), "latin1"), /start "" "%~dp0START\.bat"/, "INSTALL opens the studio at the end");
+});
+
 await test("render (real): 480p 9:16 + slide transition + warm look + logo + robot voice + word pop", async () => {
   const { r, info, dirs } = await renderReal({ res: "480", fps: 24, quality: "draft", transition: "slide", colorFilter: "warm", logo: "logo-t.png", logoCorner: "top-left", voicePreset: "robot", wordPop: true, music: true, titleCard: true },
     "9:16", [{ text: "First scene speaks here", motion: "zoomin" }, { text: "Second scene here", motion: "panleft" }]);
@@ -595,7 +630,7 @@ await test("server: status, settings, script, approval gate, local-only", async 
   const base = `http://localhost:${port}`;
   try {
     const st = await (await fetch(base + "/api/status")).json();
-    assert.equal(st.version, "1.1.0");
+    assert.equal(st.version, "1.2.0");
     assert.ok(!JSON.stringify(st).includes('"sec"') && !JSON.stringify(st).includes("gsk_"), "secret leaked");
     assert.equal(st.settings.youtubeClientSecret, "****sec");
     const page = await (await fetch(base + "/")).text();
@@ -627,7 +662,7 @@ await test("server: every v1.1.0 endpoint (options, logo, render, upload, voice 
   try {
     S.saveSettings({ imageSource: "placeholder" });
     const h = await (await fetch(base + "/api/health")).json();
-    assert.deepEqual(h, { ok: true, app: "faheem-video-studio", version: "1.1.0" });
+    assert.deepEqual(h, { ok: true, app: "faheem-video-studio", version: "1.2.0" });
     const st = await (await fetch(base + "/api/status")).json();
     assert.deepEqual(st.choices.resolutions, ["480", "720", "1080", "1440", "2160"]);
     assert.ok(st.choices.aspects.includes("21:9") && st.choices.aspects.includes("both"));

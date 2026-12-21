@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 - 2026-12-21
+
+### Added
+- **Shot per scene**: Auto, Wide, Medium, Close-up, Extreme close-up, Low angle, High angle, Top-down, Dutch (tilted).
+  The shot goes into the AI picture prompt (a changed shot makes a new picture; old cached pictures stay for Auto) and
+  sets the framing on the user's own photo (close-up crops in; dutch tilts the frame about 4 degrees).
+  The Groq script writer now suggests a shot for each scene.
+- **More camera moves**: Tilt up, Tilt down, Push in (eased), Pull back (eased), Slow rotate, Handheld shake.
+- **2.5D depth (beta)**: CPU parallax. The centre of the picture and the softly blurred background move at different
+  speeds and zooms. The oval mask is drawn once per scene, so it is cheap.
+- Rotation never shows black corners (the frame is enlarged just enough after rotating).
+- INSTALL.bat opens the studio (START.bat) when the install finishes.
+
+### Not done (needs a GPU)
+- True 3D / 360 orbit camera, real AI motion clips (CogVideoX) and lip-sync stay off on this laptop.
+
 ## 1.1.0 - 2026-12-18
 
 ### Added

@@ -35,7 +35,7 @@
   const opt = (value, label, cur) => `<option value="${esc(value)}" ${String(cur) === String(value) ? "selected" : ""}>${esc(label)}</option>`;
   const cap1 = (x) => String(x).charAt(0).toUpperCase() + String(x).slice(1);
   const LBL = {
-    quality: (v) => t("q" + cap1(v)), imageStyle: (v) => t("st" + cap1(v)), camera: (v) => t("cam" + cap1(v)), transition: (v) => t("tr" + cap1(v)),
+    quality: (v) => t("q" + cap1(v)), imageStyle: (v) => t("st" + cap1(v)), camera: (v) => t("cam" + cap1(v)), shot: (v) => t("shot" + cap1(v)), transition: (v) => t("tr" + cap1(v)),
     colorFilter: (v) => t("cf" + cap1(v)), captionSize: (v) => t("sz" + cap1(v)), captionColor: (v) => t("col" + cap1(v)), captionPos: (v) => t("pos" + cap1(v)),
     voicePreset: (v) => t("vp" + cap1(v)), logoCorner: (v) => ({ "top-left": t("cnTl"), "top-right": t("cnTr"), "bottom-left": t("cnBl"), "bottom-right": t("cnBr") }[v]),
     res: (v) => ({ 480: "480p", 720: "720p", 1080: "1080p (Full HD)", 1440: "1440p (2K)", 2160: "2160p (4K)" }[v]), aspect: (v) => (v === "both" ? t("both") + " (9:16 + 16:9)" : v),
@@ -100,7 +100,8 @@
         <span class="sp"></span><button class="icon" data-act="up" title="Up">${icon("up")}</button><button class="icon" data-act="down" title="Down">${icon("down")}</button><button class="icon" data-act="del" title="Delete">${icon("trash")}</button></div>
       <label>${t("voiceText")}<textarea class="f-text ${ur ? "ur" : ""}" dir="${ur ? "rtl" : "ltr"}" rows="2">${esc(s.text)}</textarea></label>
       <div class="three"><label>${t("visual")}<input class="f-visual" value="${esc(s.visual)}"></label><label class="sm">${t("seconds")}<input class="f-sec" type="number" min="2" max="30" value="${s.seconds}"></label>
-        <label class="sm">${t("oCamera")}<select class="f-motion">${["auto", "zoomin", "zoomout", "panleft", "panright", "static", "parallax"].map((m) => opt(m, LBL.camera(m), s.motion)).join("")}</select></label></div>
+        <label class="sm">${t("oCamera")}<select class="f-motion">${((ST && ST.choices && ST.choices.camera) || ["auto"]).map((m) => opt(m, LBL.camera(m), s.motion)).join("")}</select></label>
+        <label class="sm">${t("oShot")}<select class="f-shot">${((ST && ST.choices && ST.choices.shots) || ["auto"]).map((m) => opt(m, LBL.shot(m), s.shot || "auto")).join("")}</select></label></div>
     </div>`;
   }
   function editor(doc) {
@@ -122,7 +123,7 @@
     };
     const collect = () => ({
       title: $(".f-title", box).value, description: $(".f-desc", box).value, tags: $(".f-tags", box).value.split(","),
-      scenes: [...box.querySelectorAll(".scene")].map((el) => ({ id: el.dataset.id, text: $(".f-text", el).value, visual: $(".f-visual", el).value, seconds: Number($(".f-sec", el).value) || 5, motion: $(".f-motion", el).value })),
+      scenes: [...box.querySelectorAll(".scene")].map((el) => ({ id: el.dataset.id, text: $(".f-text", el).value, visual: $(".f-visual", el).value, seconds: Number($(".f-sec", el).value) || 5, motion: $(".f-motion", el).value, shot: $(".f-shot", el).value })),
     });
     // Render options + camera: saved right away, approval kept (they are not the script).
     let optTimer = null, pending = null, inflight = Promise.resolve();
@@ -135,20 +136,23 @@
     };
     const saveOpts = (patch) => {
       const motions = { ...((pending && pending.motions) || {}), ...(patch.motions || {}) };
+      const shots = { ...((pending && pending.shots) || {}), ...(patch.shots || {}) };
       pending = { ...(pending || {}), ...patch };
       if (Object.keys(motions).length) pending.motions = motions;
+      if (Object.keys(shots).length) pending.shots = shots;
       clearTimeout(optTimer); optTimer = setTimeout(flushOpts, 250);
     };
     const refreshOpts = () => { const el = $(".ropts", box); if (!el) return; const open = el.open; el.outerHTML = optsPanel(doc); $(".ropts", box).open = open; paintIcons(box); };
     box.addEventListener("change", (e) => {
       const el = e.target;
       if (el.classList.contains("f-motion")) { saveOpts({ motions: { [el.closest(".scene").dataset.id]: el.value } }); return; }
+      if (el.classList.contains("f-shot")) { saveOpts({ shots: { [el.closest(".scene").dataset.id]: el.value } }); return; }
       const k = el.dataset.o; if (!k) return;
       if (k === "logoFile") { const f = el.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = async () => { try { doc = (await api(`/api/project/${doc.id}/logo`, { body: { data: rd.result } })).doc; refreshOpts(); toast(t("optSaved")); } catch (er) { toast(er.message, true); } }; rd.readAsDataURL(f); return; }
       const v = el.type === "checkbox" ? el.checked : el.type === "range" || el.type === "number" ? Number(el.value) : el.value;
       saveOpts(k === "aspect" ? { aspect: v } : { [k]: v });
     });
-    box.addEventListener("input", (e) => { if (e.target.closest(".ropts") || e.target.classList.contains("f-motion")) { const o = e.target; if (o.type === "range" && o.nextElementSibling) o.nextElementSibling.textContent = Math.round(Number(o.value) * 100) + "%"; return; } if (doc.approved) { doc.approved = false; box.querySelector('[data-act="render"]').disabled = true; const ab = box.querySelector('[data-act="approve"]'); ab.className = "primary"; ab.innerHTML = icon("check") + t("approve"); box.querySelector(".muted").textContent = t("edited"); } });
+    box.addEventListener("input", (e) => { if (e.target.closest(".ropts") || e.target.classList.contains("f-motion") || e.target.classList.contains("f-shot")) { const o = e.target; if (o.type === "range" && o.nextElementSibling) o.nextElementSibling.textContent = Math.round(Number(o.value) * 100) + "%"; return; } if (doc.approved) { doc.approved = false; box.querySelector('[data-act="render"]').disabled = true; const ab = box.querySelector('[data-act="approve"]'); ab.className = "primary"; ab.innerHTML = icon("check") + t("approve"); box.querySelector(".muted").textContent = t("edited"); } });
     box.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-act]"); if (!b) return;
       const act = b.dataset.act;

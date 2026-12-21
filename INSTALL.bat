@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================
-rem  FAHEEM VIDEO STUDIO 1.1.0 - one-time install (Windows 10/11)
+rem  FAHEEM VIDEO STUDIO 1.2.0 - one-time install (Windows 10/11)
 rem  Safe to run again at any time (it repairs a broken install).
 rem ============================================================
 setlocal EnableExtensions
@@ -9,7 +9,7 @@ title Faheem Video Studio - Install
 set "FVS_DIR=%~dp0"
 set "DATA=%USERPROFILE%\.faheem-video"
 echo.
-echo  ===  FAHEEM VIDEO STUDIO 1.1.0  -  Install  ===
+echo  ===  FAHEEM VIDEO STUDIO 1.2.0  -  Install  ===
 echo  Folder: %CD%
 echo.
 
@@ -127,6 +127,10 @@ echo   - or START.bat in this folder. Problems? Run CHECK.bat.
 echo   Ho gaya. Desktop par "Faheem Video Studio" par double-click karein.
 echo  ============================================================
 echo.
+rem v1.2.0: open the studio right away (people expected INSTALL to open it).
+echo  Opening the studio now... / Studio ab khul raha hai...
+start "" "%~dp0START.bat"
+echo  You can close this window. / Ye window band kar sakte hain.
 pause
 exit /b 0
 

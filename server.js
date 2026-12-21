@@ -24,7 +24,7 @@ import { findPython, pyLabel } from "./lib/python.js";
 import { PRESETS as VOICE_PRESETS, applyVoiceFx, hasRubberband, isVideo } from "./lib/voicefx.js";
 import { toolsDir, newToolId, startDub, readDub, editDub, renderDub, whisperReady, WHISPER_INSTALL } from "./lib/dub.js";
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.2.0";
 const jobs = new Map();
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".mp4": "video/mp4", ".srt": "text/plain; charset=utf-8", ".ico": "image/x-icon", ".ttf": "font/ttf", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".webm": "video/webm", ".mov": "video/quicktime" };
 const MEDIA_EXT = /^\.(mp4|mov|mkv|webm|avi|m4v|mp3|wav|m4a|aac|ogg|flac)$/i;
@@ -70,7 +70,7 @@ function serveFile(req, res, file, download) {
 async function testDeps() { if (process.env.FVS_TEST_FAKES !== "1") return {}; return (await import("./test/fakes.js")).default; }
 const safeName = (s) => String(s || "video").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || "video";
 
-export const CHOICES = { resolutions: O.RESOLUTIONS, slowRes: O.SLOW_RES, aspects: O.ASPECT_CHOICES, fps: O.FPS_LIST, quality: O.QUALITY, imageStyles: O.IMAGE_STYLES, camera: O.CAMERA, transitions: O.TRANSITIONS, colorFilters: O.COLOR_FILTERS, captionSizes: O.CAPTION_SIZES, captionColors: O.CAPTION_COLORS, captionPos: O.CAPTION_POS, corners: O.CORNERS, targetLengths: O.TARGET_LENGTHS, voicePresets: VOICE_PRESETS, defaults: O.DEFAULT_OPTIONS };
+export const CHOICES = { resolutions: O.RESOLUTIONS, slowRes: O.SLOW_RES, aspects: O.ASPECT_CHOICES, fps: O.FPS_LIST, quality: O.QUALITY, imageStyles: O.IMAGE_STYLES, camera: O.CAMERA, shots: O.SHOTS, transitions: O.TRANSITIONS, colorFilters: O.COLOR_FILTERS, captionSizes: O.CAPTION_SIZES, captionColors: O.CAPTION_COLORS, captionPos: O.CAPTION_POS, corners: O.CORNERS, targetLengths: O.TARGET_LENGTHS, voicePresets: VOICE_PRESETS, defaults: O.DEFAULT_OPTIONS };
 export const defaultOptions = (s = readSettings()) => O.normOptions({ res: s.res, music: s.music, musicVolume: s.musicVolume, titleCard: s.titleCard });
 
 async function status() {
