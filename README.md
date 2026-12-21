@@ -2,13 +2,15 @@
 
 Free AI video maker that runs on your own Windows laptop.
 Type an idea, paste a script, or drop a photo. Choose **Urdu** or **English**, and **9:16** (TikTok / Shorts), **16:9** (YouTube), **1:1**, **4:5**, **21:9** or both 9:16 + 16:9.
+New in 1.2.0: a **Shot** choice per scene (wide, close-up, low angle, top-down, dutch...), more camera moves (tilt, push in, pull back, slow rotate, handheld shake) and **2.5D depth** (a CPU parallax), and INSTALL.bat now opens the studio when it finishes.
+
 New in 1.1.0: resolution up to 4K, frame rate, quality, picture style, camera moves, transitions, colour looks, caption style, logo, thumbnail, a **Voice changer** tab and a **Dubbing** tab.
 The AI writes the script, you check and approve it, then your computer makes the video: pictures, voice, captions, music.
 Then you can download it, or publish it to YouTube / TikTok with your own accounts.
 
 *Roman Urdu:* Yeh free AI video banane wali app hai jo aap ke apne laptop par chalti hai. Idea likhein, script paste karein, ya photo lagayein. Urdu ya English chunein, aur 9:16 (TikTok / Shorts) ya 16:9 (YouTube) ya dono. AI script likhta hai, aap dekh kar approve karte hain, phir aap ka computer video banata hai. Phir download karein, ya apne account se YouTube / TikTok par bhejein.
 
-Version 1.1.0 · MIT License · Made for: Dell Latitude 9430, 32 GB RAM, Windows, no graphics card needed.
+Version 1.2.0 · MIT License · Made for: Dell Latitude 9430, 32 GB RAM, Windows, no graphics card needed.
 
 ---
 
@@ -17,7 +19,7 @@ Version 1.1.0 · MIT License · Made for: Dell Latitude 9430, 32 GB RAM, Windows
 1. Install **Node.js LTS** (if not already): open *Command Prompt* and run
    `winget install OpenJS.NodeJS.LTS`
 2. Install **Python** (for the free voice): `winget install Python.Python.3.12`
-3. Download `FAHEEM-VIDEO-STUDIO-v1.1.0.zip`. **Right-click it > Extract All...** (do not run anything from inside the ZIP). Any folder works, also one with spaces, e.g. `C:\FaheemVideoStudio`.
+3. Download `FAHEEM-VIDEO-STUDIO-v1.2.0.zip`. **Right-click it > Extract All...** (do not run anything from inside the ZIP). Any folder works, also one with spaces, e.g. `C:\FaheemVideoStudio`.
 4. Open the extracted folder and double-click **INSTALL.bat**. If Windows shows "Windows protected your PC": *More info > Run anyway* (the script is plain text; you can open it in Notepad).
    It runs `npm install` (this also downloads FFmpeg for Windows), installs the voice with `python -m pip install edge-tts`, asks whether to install the optional speech-to-text for dubbing (`faster-whisper`), and puts a **Faheem Video Studio** shortcut on your desktop. The window stays open at the end so you can read any error.
 5. Double-click the desktop shortcut (or **START.bat**). It starts the server, waits until it answers, then opens the app in its own Edge window (or your default browser) at `http://localhost:4870`.
@@ -32,7 +34,7 @@ The ZIP does **not** contain `node_modules`: FFmpeg binaries are different for W
 1. Pick **Idea** (AI writes everything) or **My script** (your words are kept). To use a photo, press the picture button and attach it.
 2. Pick **Urdu** or **English**, the shape (**9:16**, **16:9**, **1:1**, **4:5**, **21:9** or **Both**) and the target length (**15s**, **30s**, **60s**, **3 min**; the AI plans the number of scenes and words for it).
 3. Press the send button. The script appears: title, description, tags and scenes. Change any text, move or delete scenes.
-4. Open **Render options** (below the scenes) and choose how it should look (see the table). These are saved with the video and do **not** need a new approval. Each scene also has a **Camera** choice.
+4. Open **Render options** (below the scenes) and choose how it should look (see the table). These are saved with the video and do **not** need a new approval. Each scene also has a **Camera** and a **Shot** choice.
 5. Press **Approve script**, then **Render video**. (Any change to the script text after approving needs a new approval.)
 6. Watch the preview. Press **Download**, **Subtitles (.srt)** and **Thumbnail** (JPG).
 
@@ -44,7 +46,8 @@ The ZIP does **not** contain `node_modules`: FFmpeg binaries are different for W
 | Quality | Draft (fast), **Standard**, High (slow) | x264 ultrafast/CRF 28, veryfast/CRF 23, slow/CRF 18; the bitrate cap grows with resolution and fps. |
 | Picture style | Realistic, **Cinematic**, Anime, Cartoon, 3D, Watercolor | Added to every picture prompt. Pictures are requested at the video's shape (long side up to 2048 px) and scaled up with lanczos + light sharpening. |
 | AI upscale | off | Uses **Real-ESRGAN ncnn** only if `realesrgan-ncnn-vulkan.exe` is on PATH or set in Settings; otherwise the normal upscale is used and a note says so. Not bundled (download it yourself from its GitHub releases, BSD-3-Clause). |
-| Camera (per scene) | **Auto**, Zoom in, Zoom out, Pan left, Pan right, Static, Parallax | Ken Burns moves on the picture. |
+| Camera (per scene) | **Auto**, Zoom in, Zoom out, Pan left, Pan right, Tilt up, Tilt down, Push in, Pull back, Slow rotate, Handheld shake, Parallax, 2.5D depth (beta), Static | Moves on the picture, all on the CPU. 2.5D depth moves the centre and the background at different speeds. |
+| Shot (per scene) | **Auto**, Wide, Medium, Close-up, Extreme close-up, Low angle, High angle, Top-down, Dutch (tilted) | Added to the AI picture prompt (a new picture is made) and sets the framing on your own photo. |
 | Transition | None (cut), **Fade**, Slide, Zoom, Blur | FFmpeg xfade (fade, slideleft, zoomin, hblur), 0.5 s. |
 | Colour look | **None**, Warm, Cool, Vintage, Cinematic, Black and white | FFmpeg eq / colorbalance / curves / hue. |
 | Captions | on; size Small / **Medium** / Large / Extra large; colour **White**, Yellow, Cyan, Green, Pink, Orange; position Top / Middle / **Bottom**; word pop off | Word pop highlights each English word as it is spoken; Urdu lines pop in as a whole (Nastaliq shaping is kept). |
@@ -146,6 +149,7 @@ On a computer with an NVIDIA GPU we recommend **MuseTalk** (code MIT; check the 
 commercial use). **Wav2Lip is not used** because its license does not allow commercial use. Nothing is implemented beyond this honest switch.
 
 ## Honest limits / Seedhi baat
+- True 3D / 360 orbit moves need a GPU video model; 2.5D depth is a CPU imitation.
 - No real "AI motion video" on this CPU laptop: videos are pictures with camera moves, transitions, voice, captions and music.
 - Lip-sync is off (needs a GPU). RVC voice cloning is an optional external hook only.
 - 2K and 4K work but are slow on a CPU; 1080p is the sweet spot. 60 fps doubles the work.
